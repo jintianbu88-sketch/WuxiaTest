@@ -39,6 +39,14 @@ button:disabled{cursor:default;opacity:.38;}
 .gbtn{flex:1;min-height:49px;background:rgba(245,239,222,.75);border:1px solid #9eaa94;border-radius:2px;color:var(--ink);font-size:16px;letter-spacing:.05em;transition:background .18s,border .18s;}
 .gbtn.on{background:#354f3f;color:#fff9e9;border-color:#354f3f;box-shadow:inset 0 0 0 3px #354f3f,inset 0 0 0 4px #b5bc9e;}
 .start,.btn.gold{background:var(--ink-deep);border:1px solid var(--ink-deep);box-shadow:inset 0 0 0 3px var(--ink-deep),inset 0 0 0 4px #a9b19a;color:#fffaeb;border-radius:2px;}
+.access-field{margin:0 0 13px;text-align:left;}
+.access-label{display:block;color:var(--ink-muted);font:13px/1.6 var(--sans);letter-spacing:.08em;margin-bottom:6px;}
+.access-input{width:100%;min-height:48px;border:1px solid #9eaa94;border-radius:2px;background:#fffbf0d9;color:var(--ink-deep);padding:10px 13px;font:18px/1.4 var(--sans);letter-spacing:.24em;text-align:center;outline:none;}
+.access-input::placeholder{font-size:14px;letter-spacing:0;color:#757e6e;}
+.access-input:focus{border-color:var(--ink-deep);box-shadow:0 0 0 2px #354f3f26;}
+.access-input[aria-invalid="true"]{border-color:var(--seal);}
+.access-error{font:12px/1.6 var(--sans);color:var(--seal-dark);margin-top:6px;text-align:center;}
+.access-error:empty{display:none;}
 .start{display:block;width:100%;padding:16px 8px;min-height:54px;font-size:17px;letter-spacing:.23em;font-weight:700;opacity:.47;pointer-events:none;transition:opacity .18s;}
 .start.ok{opacity:1;pointer-events:auto;}
 .tip{font:11px/1.8 var(--sans);color:#687163;letter-spacing:.02em;margin-top:14px;}
@@ -129,6 +137,11 @@ body.poster-open{overflow:hidden;}
     <div class="gender">
       <button class="gbtn" data-g="男">我是男生</button>
       <button class="gbtn" data-g="女">我是女生</button>
+    </div>
+    <div class="access-field">
+      <label class="access-label" for="access-code">入江湖 · 验证码</label>
+      <input class="access-input" id="access-code" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="请输入4位验证码" aria-describedby="access-error" aria-invalid="false">
+      <p id="access-error" class="access-error" role="status" aria-live="polite"></p>
     </div>
     <button class="start" id="btn-start" disabled>开 始 测 试</button>
     <p class="tip">20 道江湖情景 · 约 3 分钟<br>仅供娱乐参考,不构成任何判断</p>
@@ -294,8 +307,29 @@ document.querySelectorAll('.gbtn').forEach(function(b){
     document.getElementById('btn-start').disabled=false;
   });
 });
+var accessCodeInput = document.getElementById('access-code');
+var accessCodeError = document.getElementById('access-error');
+function clearAccessError(){
+  accessCodeError.textContent='';
+  accessCodeInput.setAttribute('aria-invalid','false');
+}
+accessCodeInput.addEventListener('input',clearAccessError);
+accessCodeInput.addEventListener('keydown',function(e){
+  if(e.key==='Enter' && gender){
+    e.preventDefault();
+    document.getElementById('btn-start').click();
+  }
+});
 document.getElementById('btn-start').addEventListener('click',function(){
   if(!gender) return;
+  if(accessCodeInput.value.trim()!=='6489'){
+    accessCodeError.textContent=accessCodeInput.value.trim()?'验证码错误，请重新输入。':'请输入验证码。';
+    accessCodeInput.setAttribute('aria-invalid','true');
+    accessCodeInput.focus();
+    return;
+  }
+  clearAccessError();
+  accessCodeInput.value='';
   cur=0; scores={侠:0,隐:0,谋:0,情:0};
   answers=new Array(Q.length).fill(null);
   optionOrders=[];
